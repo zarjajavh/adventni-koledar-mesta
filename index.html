@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Adventni koledar</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap');
+
+:root {
+    --navy: #17212d;
+    --navy-light: #263442;
+    --pink: #e5b8b8;
+    --ivory: #f1e6df;
+    --gold: #d8c9a8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(180deg, #17212d 0%, #202c38 100%);
+    color: var(--ivory);
+    font-family: 'DM Sans', sans-serif;
+    padding: 38px 20px 60px;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+/* TITLE */
+
+h1 {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 400;
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+    color: var(--ivory);
+}
+h2 {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 25px);
+    font-weight: 400;
+    color: var(--ivory);
+    margin-bottom: 30px;
+}
+
+/* HERO IMAGE */
+
+.hero {
+    width: 100%;
+    height: clamp(230px, 42vw, 430px);
+    overflow: hidden;
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 35px;
+    background: #303b48;
+}
+
+.hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+    display: block;
+}
+
+/* CALENDAR GRID */
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    width: 100%;
+}
+
+/* DOORS */
+
+.door {
+    position: relative;
+    min-height: 105px;
+    border: 1px solid rgba(229, 184, 184, 0.35);
+    border-radius: 5px;
+    background: rgba(235, 225, 222, 0.07);
+    color: var(--ivory);
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 400;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        opacity 0.3s ease;
+}
+
+.door:hover:not(:disabled) {
+    background: rgba(229, 184, 184, 0.18);
+    border-color: var(--pink);
+    transform: translateY(-3px);
+}
+
+.door:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+/* NUMBER ANIMATION */
+
+.door.opening {
+    animation: doorOpen 0.45s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes doorOpen {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(0.85);
+        opacity: 0;
+    }
+}
+
+/* DISCOVERY POPUP */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 13, 20, 0.82);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.discovery {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #202c38;
+    border: 1px solid rgba(229, 184, 184, 0.3);
+    border-radius: 8px;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+
+.overlay.active .discovery {
+    transform: translateY(0);
+}
+
+.discovery-image {
+    width: 100%;
+    height: auto;
+    max-height: 60vh;
+    object-fit: contain;
+    display: block;
+    background: #202c38;
+}
+
+.discovery-content {
+    padding: 30px;
+}
+
+.discovery-day {
+    color: var(--pink);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.discovery h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 400;
+    color: var(--ivory);
+    margin-bottom: 17px;
+}
+
+.discovery p {
+    color: #d6d9dc;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 15px;
+}
+
+.close-button {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    background: rgba(15, 23, 32, 0.65);
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: background 0.2s ease;
+}
+
+.close-button:hover {
+    background: rgba(229, 184, 184, 0.3);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    body {
+        padding: 25px 13px 40px;
+    }
+
+    h1 {
+        margin-bottom: 22px;
+    }
+
+    .hero {
+        height: 240px;
+        margin-bottom: 22px;
+    }
+
+    .calendar {
+        gap: 8px;
+    }
+
+    .door {
+        min-height: 75px;
+        font-size: 27px;
+    }
+
+    .discovery-content {
+        padding: 22px;
+    }
+
+    .discovery-image {
+        height: auto;
+        max-height: 50vh;
+    }
+}
+
+@media (max-width: 360px) {
+    .door {
+        min-height: 65px;
+    }
+
+    .calendar {
+        gap: 6px;
+    }
+}
+#discoveryText {
+    white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Adventni koledar 2026</h1>
+    <h2> Odkrivaj zanimiva mesta sveta</h2>
+    <div class="hero">
+        <img
+            src="https://cdn.getyourguide.com/image/format=avif%2Cfit=cover%2Cgravity=auto%2Cquality=60/dam/jan-folwarczny-ZXBPMnNVtlE-unsplash-HEADER%20MOBILE.jpg"
+            alt="City skyline at dusk"
+        >
+    </div>
+
+    <div class="calendar" id="calendar"></div>
+
+</div>
+
+<!-- DISCOVERY POPUP -->
+
+<div class="overlay" id="overlay">
+
+    <div class="discovery">
+
+        <button class="close-button" id="closeButton" aria-label="Close">
+            &times;
+        </button>
+
+        <img
+            class="discovery-image"
+            id="discoveryImage"
+            src=""
+            alt=""
+        >
+
+        <div class="discovery-content">
+
+            <div class="discovery-day" id="discoveryDay"></div>
+
+            <h2 id="discoveryTitle"></h2>
+
+            <p id="discoveryText"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// SETTINGS
+// ==========================================
+
+// Keep true while developing and testing.
+// Change to false before publishing.
+
+const PREVIEW_MODE = false;
+
+
+// ==========================================
+// DESTINATION CONTENT
+// ==========================================
+
+// Replace these examples with the final discoveries.
+// Each day has its own title, story and photograph.
+
+const discoveries = [
+
+    {
+        title: "Singapur!",
+        text: "Par zanivimih podatkov:\n\n - Na letališču v Singapurju je največji notranji slap na svetu, visok je kar 40m!\n\n - V Singapurju je prepovedano prodajati čigumije! \n\n - Hotel Marina bay sands ima v 57. nadstropju 'neskončni' zunanji bazen, skor tok dober kakor tist na Šri lanki:) \n\n - Na sliki je Gardens by the Bay, ogromen vrt s superdrevesi in ena najbolj obiskanih turističnih znamenitosti.",
+        image: "https://images.goway.com/production/styles/article_featured_image_3xl/s3/featured_images/Aerial%20view%20of%20Singapore%20skyline%20at%20night%20near%20Marina%20Bay%2C%20Singapore_shutterstock_1116483092.jpg.webp?VersionId=xutbyKEeyd7B6Ylf3r8IT.HTJiB0SCXO&h=426f1266&itok=P0FDaT1S",
+        revealImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStz46rYNesDbRLSAbyJPf0b2nL2_9GarcgOXfviyPHhSTiklBLD-Jf6kyN&s=10"
+    },
+
+    {
+        title: "Krabi - Tajska",
+        text: "Zanimivosti: \n\n - Uradno ime tajskega glavnega mesta, ki mu sicer pravimo Bangkok vsebuje 168 črk in ima Guinnessov rekord za najdaljše ime kraja na svetu: Krung Thep Mahanakhon Amon Rattanakosin Mahinthara Ayuthaya Mahadilok Phop Noppharat Ratchathani Burirom Udomratchaniwet Mahasathan Amon Piman Awatan Sathit Sakkathattiya Witsanukam Prasit \n\n - Na naslovni fotografiji je otok Krabi, ki je v resnici sestavljen iz več kot 150 otokov in ena od priljubljenih turističnih destinacij. \n\n - Ponoči se na obalah Krabi-ja pojavi bioluminescentni plankton, kar vidiš na drugi sliki. \n\n - Na otokih Krabi so snemali veliko hollywoodskih filmov, med drugim del Star Wars-a.\n\n - Red Bull izhaja iz Tajske, leta 1976 so namreč ustvarili energijsko pijačo Krating Daeng, ki naj bi pomagala voznikom tovornjakov ostati po konci med dolgimi vožnjami. \n\n - Na Tajskem je postavljen največji zlati kip Bude na svetu, ki tehta kar 5.5 ton. \n\n - Na Tajskem vsak dan zjutraj in zvečer po zvočnikih na postajah, parkih, v trgovinah... predvajajo državno himno.",
+        image: "https://i0.wp.com/postcardsbyhannah.com/wp-content/uploads/2026/03/drone-view-railay-beach-krabi.jpg?ssl=1",
+        revealImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqd6sOeFaLStZwZj7XtkTvZ6_eysuxIrfvU0wu3L-DvhYsqWuA6q4qwG_3&s=10"
+    },
+
+    {
+        title: "Narodni park Torres del Paine - Patagonija - Čile",
+        text: "- Narodni park Torres del Paine (v prevodu modri stolpi) je eno najbolj znanih območji čilskega dela Patagonije (Patagonija je območje Južne Amerike, ki spada pod Argentino in Čile). \n\n - Slovi po mogočnih granitnih gorah, ledenikih in turkiznih jezerih. \n\n - Park je dom številnih živali, na primer ogroženih andskih jelenov, pum, kondorjev (ptica) in gvanakov (kamela). \n\n - Prvi evropski raziskovalci so domačine poimenovali Patagoni - velikonožci, ker so verjeli, da tam živijo velikani, v resnici pa so bili domačini le nekoliko višji od takratnih Evropejcev, nosili pa so velike usnjene čevlje za zaščito pred mrazom. \n\n - V argentinskem delu Patagonije so odkrili ostanke največjih znanih dinozavrov na Zemlji. ",
+        image: "https://i.natgeofe.com/n/a70f03bc-bef3-4bdf-ab8c-8df7ac83b954/towers-torres-del-paine-national-park-patagonia.jpg",
+        revealImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeTGB9X8gitZfDaIm58KM6bXA-ORZs15mCHHStuyc8Ig&s=10"
+    },
+
+    {
+        title: "Ottawa - Kanada",
+        text: "- Ottawa ima največje naravno drsališče na svetu! Kanal Rideau (na naslovni fotografiji) je dolg približno 8km, zato se številni prebivalci odpravijo v službo in šolo kar z drsalkami. \n\n - Nizozemska kraljeva družina v Ottawo vsako leto pošlje na tisoče čebulic tulipanov v zahvalo, da so med 2. svetovno vojno nudili varno zavetje njihovi princesi. \n\n - Ottawa je sedma najhladnejša prestolnica na svetu. \n\n - Mesto slovi po tekmovanju v izdelovanju ledenih skulptur \n\n - Kip francoskega raziskovalca Samuela de Champlaina drži navigacijsko napravo astrolab narobe obrnjeno.",
+        image: "https://images-dh-production-baselayer.dailyhive.com/uploads/2020/01/rideau-canal-skateway.jpg?format=auto&width=988",
+        revealImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQU7lRq50fajFsWyzqgs6haDOjEQW6WyfW0EQA0JzN9IA&s=10"
+    },
+
+    {
+        title: "Seul - Južna Koreja",
+        text: "- V Seulu je več deset tisoč kavarn, med njimi tudi takšne z robotskimi natakarji. \n\n - Ob reki Han lahko naročiš hrano na točno določeno klopco ali cono za piknik in te dostavljalci na skuterjih brez težav najdejo. \n\n - Beseda Seoul v korejščini dobesedno pomeni glavno mesto. \n\n - Če obiščeš kraljeve palače oblečen v tradicionalno korejsko nošo hanbok, imaš brezplačen vstop. \n\n - V nekaterih seulskih stavbah avta sploh ne parkiraš sam, ampak se zapelješ na ploščad, kjer se robot zapelje pod tvoj avto, ga dvige in nese na prosto mesto. \n\n - Na več postajah podzemne železnice pod LED-lučmi s pomočjo robotov gojijo svežo solato. \n\n - Ker ljudje med hojo pogosto gledajo v telefon, imajo nekateri prehodi v tleh vgrajene LED-luči, ki spreminjajo barvo glede na semafor.",
+        image: "https://cdn.getyourguide.com/image/format=avif%2Cfit=cover%2Cgravity=auto%2Cquality=60/dam/mathew-schwartz-01hH6y7oZFk-unsplash-Header%20Mobile.jpg",
+        revealImage: "https://ak-d.tripcdn.com/images/1mi4u224x9a6xytim4703.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E"
+    },
+
+    {
+        title: "Oslo - Norveška",
+        text: "- Oslo vsako leto Veliki Britaniji podari veliko smreko, ki stoji na Trafalgar square v Londonu. S tem se zahvalijo za podporo med 2. svetovno vojno. \n\n - Iz središča Osla se lahko s podzemno železnico odpelješ naravnost na vrh 2 kilometra dolge sankaške proge. Na dnu se spet usedeš na vlak, ki te odpelje nazaj na vrh. \n\n - V pristanišču Osla so celo leto odprte plavajoče savne, iz katerih lahko skočiš v ledeno mrzlo vodo Oslovskega fjorda. \n\n - Domačini Oslu pravijo 'Tigerstaden', kar pomeni Mesto tigrov, kljub temu da tam tigri ne živijo. \n\n - Večino Nobelovih nagrad podeljujejo v Stockholmu, Nobelovo nagrado za mir pa vsako leto v Oslu. ",
+        image: "https://www.oslobiketours.no/images/christoffer-engstrom-tjguVu0GoEM-unsplash.webp",
+        revealImage: "https://i.ytimg.com/vi/g24W1eitqVE/maxresdefault.jpg"
+    },
+
+    {
+        title: "Šanghaj",
+        text: "- Šanghajski metro ima najdaljše omrežje prog na svetu. \n\n - Šanghaj je mesto kontrastov - obiščeš lahko večstolene kitajske vrtove, potem pa se z enim najhitrejših vlakov odpelješ do futurističnih nebotičnikov. \n\n - Šanghaj je 6. 12. 2026 zabeležil najvišjo decembrsko temperaturo doslej in sicer 26,6°C. \n\n Shanghai Tower je ena najbolj prepoznavnih stavb na svetu. Visok je kar 632 metrov in ima 128 nadstropij. ",
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSozZlzqXM-zwgzZC7zTCtxjLZwEySi4_GmFsKGSW1AeyNKdNYURTyqzrKP&s=10",
+        revealImage: "https://pohcdn.com/sites/default/files/styles/paragraph__hero_banner__hb_image__1880bp/public/hero_banner/garden_optimized.jpg"
+    },
+
+    {
+        title: "Ethiopia",
+        text: "Coffee is much more than a drink here. The traditional coffee ceremony involves roasting, grinding and brewing coffee in a special clay pot called a jebena. It is an important social ritual.",
+        image: ""
+    },
+
+    {
+        title: "Georgia",
+        text: "The Georgian supra is a traditional feast filled with food, wine and elaborate toasts. The tamada, or toastmaster, guides the gathering through a series of meaningful speeches.",
+        image: ""
+    },
+
+    {
+        title: "Uji, Japan",
+        text: "Uji is one of Japan's most famous tea-growing regions. Its matcha is produced by carefully cultivating, shading, harvesting and grinding tea leaves into a fine green powder.",
+        image: ""
+    },
+
+    {
+        title: "Bali, Indonesia",
+        text: "The traditional subak irrigation system connects rice farmers through shared water management, temples and religious traditions. It is an example of how agriculture and community life can be deeply connected.",
+        image: ""
+    },
+
+    {
+        title: "Mongolia",
+        text: "Naadam is a traditional festival centred around three competitions: wrestling, horse racing and archery. These activities have long been connected to Mongolian history and nomadic culture.",
+        image: ""
+    },
+
+    {
+        title: "Fez, Morocco",
+        text: "The city is famous for zellige, a traditional form of geometric mosaic tilework. Artisans cut small pieces of glazed ceramic by hand and assemble them into intricate patterns.",
+        image: ""
+    },
+
+    {
+        title: "Samarkand, Uzbekistan",
+        text: "Suzani are large embroidered textiles traditionally made in Central Asia. Their colourful patterns and motifs have been used to decorate homes and have an important place in wedding traditions.",
+        image: ""
+    },
+
+    {
+        title: "Arita, Japan",
+        text: "Arita became one of Japan's historic centres of porcelain production. Its ceramics helped introduce Japanese porcelain to international markets and influenced European decorative arts.",
+        image: ""
+    },
+
+    {
+        title: "Cusco, Peru",
+        text: "Traditional Andean weaving combines practical craftsmanship with cultural identity. Patterns, colours and techniques can reflect the communities and traditions of the people who make the textiles.",
+        image: ""
+    },
+
+    {
+        title: "Murano, Italy",
+        text: "The island near Venice is famous for its glassmaking traditions. Generations of artisans have developed techniques for shaping, colouring and decorating molten glass.",
+        image: ""
+    },
+
+    {
+        title: "Jaipur, India",
+        text: "Traditional block printing uses carved wooden stamps to create intricate patterns on fabric. Each colour may require a separate block, making the process remarkably precise.",
+        image: ""
+    },
+
+    {
+        title: "Stone Town, Zanzibar",
+        text: "Stone Town reflects centuries of cultural exchange between African, Arab, Indian and European communities. Its architecture, language and food all tell stories of this history.",
+        image: ""
+    },
+
+    {
+        title: "Lalibela, Ethiopia",
+        text: "Lalibela is home to a remarkable group of medieval churches carved directly into solid rock. They remain important places of worship and pilgrimage.",
+        image: ""
+    },
+
+    {
+        title: "Istanbul, Türkiye",
+        text: "For centuries, Istanbul has been a major centre of trade and cultural exchange between Europe and Asia. Its historic markets reveal how merchants, travellers and communities shaped the city.",
+        image: ""
+    },
+
+    {
+        title: "Havana, Cuba",
+        text: "Havana's cultural identity has been shaped by Spanish, African and Caribbean influences. Music, dance, architecture and everyday life reflect this remarkable mixture.",
+        image: ""
+    },
+
+    {
+        title: "Luang Prabang, Laos",
+        text: "This historic city is known for its Buddhist temples and monastic traditions. One of its best-known daily practices is the morning alms-giving ceremony.",
+        image: ""
+    },
+
+    {
+        title: "Aotearoa, New Zealand",
+        text: "Māori marae are important communal spaces where people gather for ceremonies, meetings and celebrations. They are central to Māori identity, kinship and community life.",
+        image: ""
+    }
+
+];
+
+
+// ==========================================
+// CALENDAR FUNCTIONALITY
+// ==========================================
+
+const calendar = document.getElementById("calendar");
+const overlay = document.getElementById("overlay");
+const closeButton = document.getElementById("closeButton");
+
+let currentDoor = null;
+let currentDiscovery = null;
+let discoveryStep = 0;
+
+
+// Create the 24 doors.
+
+// Fixed order of the 24 doors
+const days = [
+    12, 3, 19, 7,
+    22, 1, 15, 9,
+    5, 18, 24, 11,
+    2, 14, 20, 6,
+    17, 4, 23, 10,
+    8, 21, 13, 16
+];
+
+// Create the doors in this fixed order
+days.forEach(day => {
+
+    const door = document.createElement("button");
+
+    door.className = "door";
+    door.textContent = String(day).padStart(2, "0");
+
+    const today = new Date();
+    const currentDay = today.getDate();
+    const currentMonth = today.getMonth();
+    //const currentDay = 1;
+    //const currentMonth = 11;
+
+    const isDecember = currentMonth === 11;
+
+    const isUnlocked =
+        PREVIEW_MODE ||
+        (isDecember && day <= currentDay);
+
+    if (!isUnlocked) {
+        door.disabled = true;
+    }
+
+    door.addEventListener("click", () => {
+        if (!isUnlocked) return;
+        openDiscovery(day, door);
+    });
+
+    calendar.appendChild(door);
+
+});
+
+// ==========================================
+// OPEN A DISCOVERY
+// ==========================================
+
+function openDiscovery(day, door) {
+
+    const discovery = discoveries[day - 1];
+
+    if (!discovery) {
+        console.error("No discovery found for day:", day);
+        return;
+    }
+
+    currentDoor = door;
+    currentDiscovery = discovery;
+    currentDoorDay = day;
+    discoveryStep = 1;
+
+    door.classList.add("opening");
+
+    const image = document.getElementById("discoveryImage");
+    const dayLabel = document.getElementById("discoveryDay");
+    const title = document.getElementById("discoveryTitle");
+    const text = document.getElementById("discoveryText");
+
+    // FIRST STEP: Show the first photograph
+    dayLabel.textContent = "";
+    title.textContent = "Kje je to?";
+    text.textContent = "Klikni še enkrat!";
+
+    if (discovery.image) {
+        image.src = discovery.image;
+        image.style.display = "block";
+    } else {
+        image.removeAttribute("src");
+        image.style.display = "none";
+    }
+
+    setTimeout(() => {
+        overlay.classList.add("active");
+    }, 350);
+
+}
+
+
+// ==========================================
+// SECOND CLICK: REVEAL THE CITY
+// ==========================================
+
+const popup = document.querySelector(".discovery");
+
+popup.addEventListener("click", (event) => {
+
+    if (event.target.closest(".close-button")) {
+        return;
+    }
+
+    if (discoveryStep !== 1 || !currentDiscovery) {
+        return;
+    }
+
+    discoveryStep = 2;
+
+    const image = document.getElementById("discoveryImage");
+    const dayLabel = document.getElementById("discoveryDay");
+    const title = document.getElementById("discoveryTitle");
+    const text = document.getElementById("discoveryText");
+
+    // Show the second photograph (or keep the first one)
+    image.src = currentDiscovery.revealImage || currentDiscovery.image;
+    image.style.display = currentDiscovery.revealImage || currentDiscovery.image
+        ? "block"
+        : "none";
+
+    // Reveal the destination
+    dayLabel.textContent = "";
+    title.textContent = currentDiscovery.title;
+    text.textContent = currentDiscovery.text;
+
+});
+
+
+// Store which discovery is currently open
+let currentDoorDay = null;
+
+
+// ==========================================
+// CLOSE A DISCOVERY
+// ==========================================
+
+function closeDiscovery() {
+
+    overlay.classList.remove("active");
+
+    discoveryStep = 0;
+
+    // Bring the calendar number back
+    if (currentDoor) {
+        currentDoor.classList.remove("opening");
+        currentDoor = null;
+    }
+
+    currentDoorDay = null;
+}
+
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
+
+
+// Close button
+closeButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeDiscovery();
+});
+
+
+// Close when clicking outside the popup
+overlay.addEventListener("click", (event) => {
+
+    if (event.target === overlay) {
+        closeDiscovery();
+    }
+
+});
+
+
+// Close with Escape key
+document.addEventListener("keydown", (event) => {
+
+    if (
+        event.key === "Escape" &&
+        overlay.classList.contains("active")
+    ) {
+        closeDiscovery();
+    }
+
+});
+
+
+</script>
+
+</body>
+</html>
