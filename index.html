@@ -418,9 +418,10 @@ const discoveries = [
     },
 
     {
-        title: "Georgia",
-        text: "The Georgian supra is a traditional feast filled with food, wine and elaborate toasts. The tamada, or toastmaster, guides the gathering through a series of meaningful speeches.",
-        image: ""
+        title: "Auckland - Nova Zelandija",
+        text: "Auckland je največje in najbolj naseljeno mesto na Novi Zelandiji, ki leži med dvema naravnima pristaniščema. Mesto je znano po svojem vulkanskem reliefu, številnih otokih in bogati kulturi. \n\n - Auckland stoji na vulkanskem polju z več kot 50 ugaslimi vulkani. \n\n - Zaradi izjemne priljubljenosti jadranja in ogromnega števila plovil na prebivalca ima mesto vzdevek 'City of Sails'. \n\n - Otok <a href='https://socialnaturemovement.nz/wp-content/uploads/2021/06/Waiheke-Island.jpg' target='_blank'>Waiheke</a> je od središča mesta oddaljen le 40 minut vožnje s trajektom in slovi po vrhunskih vinogradih, oljčnih nasadin in peščenih plažah. \n\n - Mount Eden je najvišji naravni vulkan v mestu, ki ponuja 360-stopinjski razgled na mestno jedro in pristanišče.",
+        image: "https://cdn.sanity.io/images/nxpteyfv/goguides/bc37e6f28942611e13fc79996648ff9056aed9ef-1600x1066.jpg?fp-x=0.5&fp-y=0.5&w=320&h=427&q=75&fit=crop&crop=focalpoint&auto=format",
+        revealImage: "https://www.royalcaribbean.com/media-assets/pmc/content/dam/shore-x/auckland-akl/ak21-auckland-panorama/stock-photo-auckland-cityscape-image-of-auckland-skyline-new-zealand-taken-from-mt-eden-at-sunset-796561558.jpg?w=1024"
     },
 
     {
@@ -651,7 +652,7 @@ popup.addEventListener("click", (event) => {
     // Reveal the destination
     dayLabel.textContent = "";
     title.textContent = currentDiscovery.title;
-    text.textContent = currentDiscovery.text;
+    text.innerHTML = currentDiscovery.text;
 
 });
 
